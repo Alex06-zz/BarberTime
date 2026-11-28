@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Reportes</h1>
+    <p class="text-secondary mb-0">Solo se cuentan las citas atendidas como ingreso.</p>
+  </div>
+  <form class="d-flex flex-wrap gap-2 align-items-end" method="get">
+    <div>
+      <label for="desde" class="form-label small mb-0">Desde</label>
+      <input type="date" class="form-control" id="desde" name="desde" value="{{ desde }}">
+    </div>
+    <div>
+      <label for="hasta" class="form-label small mb-0">Hasta</label>
+      <input type="date" class="form-control" id="hasta" name="hasta" value="{{ hasta }}">
+    </div>
+    <button class="btn btn-dorado"><i class="bi bi-funnel"></i> Ver</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body">
+    <small class="text-secondary">Ingresos</small>
+    <div class="fs-3 fw-bold">${{ '%.2f'|format(indicadores.ingresos) }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body">
+    <small class="text-secondary">Citas atendidas</small>
+    <div class="fs-3 fw-bold">{{ indicadores.atendidas }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body">
+    <small class="text-secondary">Ticket promedio</small>
+    <div class="fs-3 fw-bold">${{ '%.2f'|format(indicadores.ticket) }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body">
+    <small class="text-secondary">Cancelaciones</small>
+    <div class="fs-3 fw-bold">{{ '%.1f'|format(indicadores.cancelacion) }} %</div></div></div></div>
+</div>
+
+{% if indicadores.atendidas == 0 %}
+<div class="alert alert-info"><i class="bi bi-info-circle"></i> No hay citas atendidas en este rango de fechas.</div>
+{% else %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <h2 class="h6 fw-bold">Ingresos por día</h2>
+      <div class="grafica"><canvas id="gDias" aria-label="Gráfica de ingresos por día" role="img"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6 fw-bold">Ingresos por barbero</h2>
+      <div class="grafica"><canvas id="gBarberos" aria-label="Gráfica de ingresos por barbero" role="img"></canvas></div>
+      <table class="table table-sm mt-3 mb-0">
+        <thead><tr><th>Barbero</th><th class="text-end">Citas</th><th class="text-end">Ingresos</th></tr></thead>
+        {% for f in por_barbero %}
+        <tr><td>{{ f.nombre }}</td><td class="text-end">{{ f.citas }}</td><td class="text-end">${{ '%.2f'|format(f.ingresos) }}</td></tr>
+        {% endfor %}
+      </table>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6 fw-bold">Servicios más pedidos</h2>
+      <div class="grafica"><canvas id="gServicios" aria-label="Gráfica de servicios más pedidos" role="img"></canvas></div>
+      <table class="table table-sm mt-3 mb-0">
+        <thead><tr><th>Servicio</th><th class="text-end">Veces</th><th class="text-end">Ingresos</th></tr></thead>
+        {% for f in por_servicio %}
+        <tr><td>{{ f.nombre }}</td><td class="text-end">{{ f.veces }}</td><td class="text-end">${{ '%.2f'|format(f.ingresos) }}</td></tr>
+        {% endfor %}
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  .grafica { position: relative; height: 260px; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+{% if indicadores.atendidas %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const datos = {{ graficas|tojson }};
+  const DORADO = "#c9a24d", NEGRO = "#1c1c1e";
+  const COLORES = ["#c9a24d", "#1c1c1e", "#8a6d2f", "#6c757d", "#e0c98f", "#3a3326", "#b0a48a"];
+  const dinero = (v) => "$" + Number(v).toFixed(2);
+
+  new Chart(document.getElementById("gDias"), {
+    type: "line",
+    data: { labels: datos.dias, datasets: [{ label: "Ingresos", data: datos.ingresos_dia,
+            borderColor: DORADO, backgroundColor: "rgba(201,162,77,.15)", fill: true, tension: .3 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { callbacks: { label: (c) => dinero(c.parsed.y) } } },
+               scales: { y: { beginAtZero: true, ticks: { callback: dinero } } } },
+  });
+
+  new Chart(document.getElementById("gBarberos"), {
+    type: "bar",
+    data: { labels: datos.barberos, datasets: [{ label: "Ingresos", data: datos.ingresos_barbero, backgroundColor: NEGRO }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { callbacks: { label: (c) => dinero(c.parsed.y) } } },
+               scales: { y: { beginAtZero: true, ticks: { callback: dinero } } } },
+  });
+
+  new Chart(document.getElementById("gServicios"), {
+    type: "doughnut",
+    data: { labels: datos.servicios, datasets: [{ data: datos.veces_servicio, backgroundColor: COLORES }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: "right" } } },
+  });
+</script>
+{% endif %}
+{% endblock %}
