@@ -9,7 +9,7 @@
   <link href="{{ url_for('static', filename='css/estilos.css') }}" rel="stylesheet">
 </head>
 <body>
-  <nav class="navbar navbar-expand-md navbar-dark barra">
+  <nav class="navbar navbar-expand-xl navbar-dark barra">
     <div class="container">
       <a class="navbar-brand fw-bold" href="{{ url_for('inicio') }}">
         <i class="bi bi-scissors"></i> Barber<span class="dorado">Time</span>
@@ -21,28 +21,28 @@
       <div class="collapse navbar-collapse" id="menu">
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == 'inicio' %}active{% endif %}" href="{{ url_for('inicio') }}">
+            <a class="nav-link text-nowrap {% if request.endpoint == 'inicio' %}active{% endif %}" href="{{ url_for('inicio') }}">
               <i class="bi bi-calendar-plus"></i> Reservar cita</a>
           </li>
           {% for m in menu_modulos if m.rol == 'publico' %}
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == m.endpoint %}active{% endif %}" href="{{ url_for(m.endpoint) }}">
+            <a class="nav-link text-nowrap {% if request.endpoint == m.endpoint %}active{% endif %}" href="{{ url_for(m.endpoint) }}">
               <i class="bi {{ m.icono }}"></i> {{ m.texto }}</a>
           </li>
           {% endfor %}
           {% if usuario %}
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == 'agenda' %}active{% endif %}" href="{{ url_for('agenda') }}">
+            <a class="nav-link text-nowrap {% if request.endpoint == 'agenda' %}active{% endif %}" href="{{ url_for('agenda') }}">
               <i class="bi bi-journal-text"></i> Agenda del día</a>
           </li>
           {% for m in menu_modulos if m.rol != 'publico' %}
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == m.endpoint %}active{% endif %}" href="{{ url_for(m.endpoint) }}">
+            <a class="nav-link text-nowrap {% if request.endpoint == m.endpoint %}active{% endif %}" href="{{ url_for(m.endpoint) }}">
               <i class="bi {{ m.icono }}"></i> {{ m.texto }}</a>
           </li>
           {% endfor %}
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <a class="nav-link text-nowrap dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bi bi-person-circle"></i> {{ usuario.nombre }}</a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><span class="dropdown-item-text small text-secondary">{{ 'Administrador' if usuario.rol == 'admin' else 'Barbero' }}</span></li>
@@ -55,7 +55,7 @@
           </li>
           {% else %}
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">
+            <a class="nav-link text-nowrap {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">
               <i class="bi bi-person-lock"></i> Acceso personal</a>
           </li>
           {% endif %}
