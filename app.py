@@ -1,23 +1,52 @@
 """
 app.py
-BarberTime - Prototipo inicial (Primer avance)
-Funcionalidad central: reservar una cita en la barbería sin choques de horario.
+BarberTime - Sistema web de reservas de citas para barberías.
+Parte central: reservar una cita sin choques de horario y la agenda del día.
+Las demás funciones viven en la carpeta modulos/ y se cargan automáticamente.
 
 Ejecutar:  python app.py   y abrir http://127.0.0.1:5000
 """
 
+import importlib
+import os
+import pkgutil
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 
 import database as db
+import modulos
+from modulos.auth import cargar_usuario, es_admin, login_requerido
 from logica_horarios import (
     DIAS_MAX_ANTICIPACION, DIAS_SEMANA, hora_fin, horarios_disponibles, validar_reserva,
 )
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "barbertime-prototipo-pc3"  # solo para mensajes flash en desarrollo
+# Clave para firmar la sesión. En un servidor real se define en la variable de entorno BARBERTIME_SECRET.
+app.config["SECRET_KEY"] = os.environ.get("BARBERTIME_SECRET", "barbertime-desarrollo-pc3")
+
+# ---------------------------------------------------------------- módulos
+MENU_MODULOS = []
+for _info in sorted(pkgutil.iter_modules(modulos.__path__), key=lambda m: m.name):
+    _modulo = importlib.import_module(f"modulos.{_info.name}")
+    app.register_blueprint(_modulo.bp)
+    MENU_MODULOS.extend(getattr(_modulo, "MENU", []))
+
+app.before_request(cargar_usuario)
+
+
+@app.context_processor
+def datos_para_plantillas():
+    """Variables disponibles en todas las plantillas (usuario y enlaces del menú)."""
+    usuario = g.get("usuario")
+    rol = usuario["rol"] if usuario else None
+    menu = [m for m in MENU_MODULOS
+            if m.get("rol", "publico") == "publico"
+            or (rol and m["rol"] == "personal")
+            or (rol == "admin" and m["rol"] == "admin")]
+    return {"usuario": usuario, "menu_modulos": menu}
+
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
          "septiembre", "octubre", "noviembre", "diciembre"]
@@ -92,6 +121,8 @@ def reservar():
              hora_fin(datos["hora"], servicio["duracion_min"])),
         )
         con.commit()
+        # Se recuerda en la sesión del navegador qué citas reservó esta persona.
+        session["mis_citas"] = (session.get("mis_citas", []) + [cur.lastrowid])[-20:]
         return redirect(url_for("ver_cita", cita_id=cur.lastrowid, nueva=1))
     except sqlite3.Error:
         con.rollback()
@@ -103,6 +134,9 @@ def reservar():
 
 @app.route("/cita/<int:cita_id>")
 def ver_cita(cita_id):
+    # Por privacidad, el detalle lo ve quien reservó la cita (desde su navegador) o el personal.
+    if g.usuario is None and cita_id not in session.get("mis_citas", []):
+        abort(404)
     with db.conectar() as con:
         cita = con.execute(
             "SELECT c.*, b.nombre AS barbero, s.nombre AS servicio, s.precio, s.duracion_min "
@@ -114,6 +148,7 @@ def ver_cita(cita_id):
 
 
 @app.route("/agenda")
+@login_requerido
 def agenda():
     texto = request.args.get("fecha") or date.today().isoformat()
     try:
@@ -128,6 +163,11 @@ def agenda():
             "SELECT c.*, s.nombre AS servicio, s.precio FROM citas c "
             "JOIN servicios s ON s.id = c.servicio_id WHERE c.fecha = ? ORDER BY c.hora_inicio",
             (fecha.isoformat(),)).fetchall()
+
+    # Un barbero solo ve su propia agenda; el administrador ve la de todos.
+    if not es_admin():
+        barberos = [b for b in barberos if b["id"] == g.usuario["barbero_id"]]
+        citas = [c for c in citas if c["barbero_id"] == g.usuario["barbero_id"]]
 
     por_barbero = {b["id"]: [] for b in barberos}
     for c in citas:
@@ -146,17 +186,23 @@ def agenda():
 
 
 @app.route("/cita/<int:cita_id>/estado", methods=["POST"])
+@login_requerido
 def cambiar_estado(cita_id):
     nuevo = request.form.get("estado")
     if nuevo not in ("Atendida", "Cancelada", "Pendiente"):
         abort(400)
     with db.conectar() as con:
-        cita = con.execute("SELECT fecha FROM citas WHERE id = ?", (cita_id,)).fetchone()
+        cita = con.execute("SELECT fecha, barbero_id FROM citas WHERE id = ?", (cita_id,)).fetchone()
         if cita is None:
             abort(404)
+        if not es_admin() and cita["barbero_id"] != g.usuario["barbero_id"]:
+            abort(403)
         con.execute("UPDATE citas SET estado = ? WHERE id = ?", (nuevo, cita_id))
     flash(f"Cita #{cita_id} marcada como {nuevo.lower()}.", "success")
-    return redirect(request.form.get("volver") or url_for("agenda", fecha=cita["fecha"]))
+    volver = request.form.get("volver") or ""
+    if not volver.startswith("/") or volver.startswith("//"):
+        volver = url_for("agenda", fecha=cita["fecha"])
+    return redirect(volver)
 
 
 # ---------------------------------------------------------------- API
@@ -198,6 +244,11 @@ def api_horarios():
 @app.errorhandler(404)
 def no_encontrado(_e):
     return render_template("error.html", codigo=404, mensaje="La página o la cita que buscas no existe."), 404
+
+
+@app.errorhandler(403)
+def prohibido(_e):
+    return render_template("error.html", codigo=403, mensaje="No tienes permiso para hacer eso."), 403
 
 
 @app.errorhandler(400)

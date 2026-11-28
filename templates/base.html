@@ -24,10 +24,41 @@
             <a class="nav-link {% if request.endpoint == 'inicio' %}active{% endif %}" href="{{ url_for('inicio') }}">
               <i class="bi bi-calendar-plus"></i> Reservar cita</a>
           </li>
+          {% for m in menu_modulos if m.rol == 'publico' %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == m.endpoint %}active{% endif %}" href="{{ url_for(m.endpoint) }}">
+              <i class="bi {{ m.icono }}"></i> {{ m.texto }}</a>
+          </li>
+          {% endfor %}
+          {% if usuario %}
           <li class="nav-item">
             <a class="nav-link {% if request.endpoint == 'agenda' %}active{% endif %}" href="{{ url_for('agenda') }}">
               <i class="bi bi-journal-text"></i> Agenda del día</a>
           </li>
+          {% for m in menu_modulos if m.rol != 'publico' %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == m.endpoint %}active{% endif %}" href="{{ url_for(m.endpoint) }}">
+              <i class="bi {{ m.icono }}"></i> {{ m.texto }}</a>
+          </li>
+          {% endfor %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle"></i> {{ usuario.nombre }}</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><span class="dropdown-item-text small text-secondary">{{ 'Administrador' if usuario.rol == 'admin' else 'Barbero' }}</span></li>
+              <li>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                  <button class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">
+              <i class="bi bi-person-lock"></i> Acceso personal</a>
+          </li>
+          {% endif %}
         </ul>
       </div>
     </div>
@@ -46,7 +77,7 @@
   </main>
 
   <footer class="text-center text-secondary small py-4">
-    BarberTime · Prototipo inicial · Programación Computacional III · UGB
+    BarberTime · Sistema de reservas para barberías · Programación Computacional III · UGB
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

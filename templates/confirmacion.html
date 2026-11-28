@@ -25,7 +25,9 @@
         </table>
         <div class="d-grid gap-2 d-sm-flex justify-content-center">
           <a class="btn btn-dorado" href="{{ url_for('inicio') }}"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
+          {% if usuario %}
           <a class="btn btn-outline-secondary" href="{{ url_for('agenda', fecha=cita.fecha) }}"><i class="bi bi-journal-text"></i> Ver agenda</a>
+          {% endif %}
         </div>
       </div>
     </div>
