@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<h1 class="h3 fw-bold mb-1">Administración</h1>
+<p class="text-secondary">Barberos y servicios que se ofrecen para reservar.</p>
+
+<div class="row g-4">
+  <!-- Barberos -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center">
+        <strong><i class="bi bi-people"></i> Barberos</strong>
+        <button class="btn btn-sm btn-dorado ms-auto" data-bs-toggle="collapse" data-bs-target="#nuevoBarbero">
+          <i class="bi bi-plus-lg"></i> Agregar</button>
+      </div>
+      <div class="collapse" id="nuevoBarbero">
+        <form class="card-body border-bottom" method="post" action="{{ url_for('admin.nuevo_barbero') }}">
+          <div class="row g-2">
+            <div class="col-sm-6"><input class="form-control" name="nombre" placeholder="Nombre completo" maxlength="60" required></div>
+            <div class="col-sm-6"><input class="form-control" name="especialidad" placeholder="Especialidad" maxlength="80"></div>
+          </div>
+          <button class="btn btn-sm btn-success mt-2">Guardar barbero</button>
+        </form>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for b in barberos %}
+        <li class="list-group-item {% if not b.activo %}text-secondary{% endif %}">
+          <div class="d-flex align-items-center gap-2">
+            <span class="avatar avatar-sm">{{ b.nombre[0] }}</span>
+            <div class="me-auto">
+              <strong>{{ b.nombre }}</strong>
+              {% if not b.activo %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}
+              <div class="small text-secondary">{{ b.especialidad or 'Sin especialidad' }} · {{ b.total_citas }} citas</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#editarB{{ b.id }}"
+                    aria-label="Editar {{ b.nombre }}"><i class="bi bi-pencil"></i></button>
+            <form method="post" action="{{ url_for('admin.cambiar_activo', barbero_id=b.id) }}">
+              <button class="btn btn-sm {{ 'btn-outline-danger' if b.activo else 'btn-outline-success' }}">
+                {{ 'Desactivar' if b.activo else 'Activar' }}</button>
+            </form>
+          </div>
+          <form class="collapse mt-2" id="editarB{{ b.id }}" method="post" action="{{ url_for('admin.editar_barbero', barbero_id=b.id) }}">
+            <div class="row g-2">
+              <div class="col-sm-6"><input class="form-control form-control-sm" name="nombre" value="{{ b.nombre }}" maxlength="60" required></div>
+              <div class="col-sm-6"><input class="form-control form-control-sm" name="especialidad" value="{{ b.especialidad or '' }}" maxlength="80"></div>
+            </div>
+            <button class="btn btn-sm btn-success mt-2">Guardar cambios</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Servicios -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center">
+        <strong><i class="bi bi-scissors"></i> Servicios</strong>
+        <button class="btn btn-sm btn-dorado ms-auto" data-bs-toggle="collapse" data-bs-target="#nuevoServicio">
+          <i class="bi bi-plus-lg"></i> Agregar</button>
+      </div>
+      <div class="collapse" id="nuevoServicio">
+        <form class="card-body border-bottom" method="post" action="{{ url_for('admin.nuevo_servicio') }}">
+          {% with s=None %}{% include "admin_form_servicio.html" %}{% endwith %}
+          <button class="btn btn-sm btn-success mt-2">Guardar servicio</button>
+        </form>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for s in servicios %}
+        <li class="list-group-item">
+          <div class="d-flex align-items-center gap-2">
+            <div class="me-auto">
+              <strong>{{ s.nombre }}</strong> <span class="precio">${{ '%.2f'|format(s.precio) }}</span>
+              <div class="small text-secondary">{{ s.descripcion }} · {{ s.duracion_min }} min</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#editarS{{ s.id }}"
+                    aria-label="Editar {{ s.nombre }}"><i class="bi bi-pencil"></i></button>
+          </div>
+          <form class="collapse mt-2" id="editarS{{ s.id }}" method="post" action="{{ url_for('admin.editar_servicio', servicio_id=s.id) }}">
+            {% include "admin_form_servicio.html" %}
+            <button class="btn btn-sm btn-success mt-2">Guardar cambios</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

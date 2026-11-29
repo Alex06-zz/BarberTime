@@ -1,0 +1,24 @@
+<div class="row g-2">
+  <div class="col-sm-6">
+    <input class="form-control form-control-sm" name="nombre" placeholder="Nombre del servicio"
+           value="{{ s.nombre if s else '' }}" maxlength="60" required>
+  </div>
+  <div class="col-sm-3">
+    <select class="form-select form-select-sm" name="duracion" aria-label="Duración">
+      {% for d in duraciones %}
+      <option value="{{ d }}" {% if s and s.duracion_min == d %}selected{% endif %}>{{ d }} min</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-3">
+    <div class="input-group input-group-sm">
+      <span class="input-group-text">$</span>
+      <input class="form-control" name="precio" inputmode="decimal" placeholder="0.00"
+             value="{{ '%.2f'|format(s.precio) if s else '' }}" required>
+    </div>
+  </div>
+  <div class="col-12">
+    <input class="form-control form-control-sm" name="descripcion" placeholder="Descripción corta"
+           value="{{ s.descripcion if s else '' }}" maxlength="120">
+  </div>
+</div>
