@@ -133,6 +133,7 @@ Para empezar de nuevo, basta con borrar la carpeta `instance`.
 | `tests/` | Pruebas automáticas de horarios, validaciones e inicio de sesión |
 | `barbertime.db` | Base de datos del proyecto |
 | `datos_demo.py` | Vuelve a generar `barbertime.db` con datos de demostración |
+| `cambiar_contrasena.py` | Cambia la contraseña de un usuario del personal (por ejemplo, al publicar la app) |
 | `Documento_Avance1_BarberTime.pdf` | Documento del primer avance |
 | `Documento_Avance2_BarberTime.pdf` | Documento del segundo avance |
 | `requirements.txt` | Librerías de Python necesarias |
