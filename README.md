@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="static/img/logo.png" alt="Logo de BarberTime" width="420">
+</p>
+
 # 💈 BarberTime: sistema de reservas para barberías
 
-**Universidad Gerardo Barrios**, Programación Computacional III, Laboratorio 1, Tercer Cómputo (primer avance del proyecto)
+**Universidad Gerardo Barrios**, Programación Computacional III, Tercer Cómputo (Laboratorio 2: segundo avance del proyecto)
 
 **Docente:** Ing. Willian Alexis Montes Girón
 
@@ -22,57 +26,83 @@ En muchas barberías de San Miguel las citas se manejan por mensajes de WhatsApp
 "por orden de llegada". Eso provoca esperas largas, dos clientes citados a la misma hora,
 clientes que no llegan y ningún registro ordenado de la agenda ni de los ingresos.
 
-**BarberTime** es una aplicación web en Python (Flask) que permite al cliente **reservar su cita
-en línea eligiendo el servicio, el barbero y un horario libre**, y al barbero o dueño **ver la
-agenda del día** de cada barbero. El sistema calcula los horarios disponibles según la duración de
-cada servicio y el horario de atención, y **no permite choques de horario**.
+**BarberTime** es una aplicación web en Python (Flask + SQLite) que permite al cliente **reservar su
+cita en línea eligiendo el servicio, el barbero y un horario libre**, consultar o cancelar su cita, y
+al personal de la barbería **gestionar la agenda, los barberos, los servicios y ver reportes de
+ingresos**. El sistema calcula los horarios disponibles según la duración de cada servicio y el
+horario de atención, y **no permite choques de horario**.
 
-## Funcionalidad central del prototipo (primer avance)
+## Funcionalidades
 
-- Reserva de cita en 4 pasos: servicio → barbero → fecha y hora → datos del cliente.
-- Cálculo automático de **horarios libres** según la duración del servicio, las citas ya
-  registradas del barbero y el horario de atención (lun–vie 8:00–18:00, sáb 8:00–16:00, domingo cerrado).
-- **Validaciones** en el navegador y en el servidor: nombre, teléfono salvadoreño (8 dígitos que
-  empiezan con 2, 6 o 7), fechas pasadas, máximo 30 días de anticipación, fuera de horario y
-  choque con otra cita. La base de datos se bloquea al guardar para evitar reservas dobles.
-- Pantalla de confirmación con el detalle de la cita.
-- **Agenda del día** por barbero: total de citas, atendidas e ingreso estimado. Permite marcar
-  una cita como atendida o cancelarla (al cancelar, el horario vuelve a quedar libre).
+| Módulo | Quién lo usa | Qué hace |
+|--------|--------------|----------|
+| Reservar cita | Cliente | Reserva en 4 pasos (servicio → barbero → fecha y hora → datos). Solo muestra horarios libres y valida todos los datos |
+| Mi cita | Cliente | Consulta la cita con su número y teléfono, y la cancela si faltan al menos 2 horas |
+| Inicio de sesión | Personal | Acceso con usuario y contraseña cifrada; permisos por rol (administrador o barbero) |
+| Agenda del día | Personal | Citas del día por barbero, totales e ingreso estimado; marcar como atendida o cancelar. Cada barbero ve solo su agenda |
+| Administración | Administrador | Agregar, editar y activar/desactivar barberos; agregar y editar servicios con su duración y precio |
+| Reportes | Administrador | Ingresos, citas atendidas, ticket promedio y % de cancelaciones en un rango de fechas, con gráficas |
 
-## Estructura del repositorio
+Horario de atención: lunes a viernes de 8:00 a 18:00 y sábado de 8:00 a 16:00 (domingo cerrado).
 
-| Archivo / carpeta | Descripción |
-|-------------------|-------------|
-| `app.py` | Aplicación Flask: rutas de reserva, confirmación, agenda y API de horarios |
-| `logica_horarios.py` | Lógica central: horarios disponibles y validación de reservas |
-| `database.py` | Base de datos SQLite: tablas, datos iniciales y consultas |
-| `templates/` | Vistas HTML (Jinja2 + Bootstrap 5) |
-| `static/` | Estilos (`css/estilos.css`) y script de reserva (`js/reserva.js`) |
-| `tests/test_horarios.py` | Pruebas unitarias de la lógica central (16 pruebas) |
-| `Documento_Avance1_BarberTime.pdf` | **Documento del primer avance** (portada, índice, introducción, objetivos, delimitación, tecnologías y requerimientos) |
-| `requirements.txt` | Dependencias del proyecto |
+## Librerías y versiones
 
-## Instalación y ejecución
+| Librería | Versión | Para qué se usa |
+|----------|---------|-----------------|
+| Python | 3.12 o superior (probado con 3.14) | Lenguaje del proyecto |
+| Flask | 3.1.3 | Framework web: rutas, plantillas, sesiones y módulos (Blueprints) |
+| Werkzeug | 3.1.x (se instala con Flask) | Cifrado de contraseñas (hash) y servidor de desarrollo |
+| Jinja2 | 3.1.x (se instala con Flask) | Plantillas HTML |
+| SQLite | 3 (incluido en Python, módulo `sqlite3`) | Base de datos |
+| unittest | incluido en Python | Pruebas automáticas |
+| Bootstrap | 5.3.3 (CDN) | Diseño responsivo de la interfaz |
+| Bootstrap Icons | 1.11.3 (CDN) | Íconos |
+| Chart.js | 4.4.1 (CDN) | Gráficas de los reportes |
 
-```bash
-python -m venv venv
-venv\Scripts\activate          # Windows  (Linux/Mac: source venv/bin/activate)
-pip install -r requirements.txt
+Las librerías de Python están en `requirements.txt`. Bootstrap, Bootstrap Icons y Chart.js se cargan
+desde internet (CDN), por lo que la computadora necesita conexión para ver el diseño y las gráficas.
 
-python app.py                  # abrir http://127.0.0.1:5000
-python -m unittest discover tests   # ejecutar las pruebas
-```
+## Instalación
 
-La base de datos `barbertime.db` se crea sola la primera vez, con 3 barberos y 5 servicios de ejemplo.
+1. Instalar **Python 3.12 o superior** desde <https://www.python.org/downloads/>
+   (en Windows, marcar la casilla **"Add python.exe to PATH"**).
+2. Descargar el proyecto:
+   ```bash
+   git clone https://github.com/Alex06-zz/BarberTime.git
+   cd BarberTime
+   ```
+3. Crear y activar el entorno virtual:
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate          # Windows
+   source venv/bin/activate       # Linux / Mac
+   ```
+4. Instalar las librerías:
+   ```bash
+   pip install -r requirements.txt
+   ```
+5. Ejecutar la aplicación y abrir <http://127.0.0.1:5000> en el navegador:
+   ```bash
+   python app.py
+   ```
+6. (Opcional) Ejecutar las pruebas automáticas:
+   ```bash
+   python -m unittest discover tests
+   ```
 
-## Tecnologías
+### Usuarios de prueba
 
-Python 3 · Flask · SQLite · Jinja2 · Bootstrap 5 · JavaScript
+| Rol | Usuario | Contraseña |
+|-----|---------|------------|
+| Administrador | `admin` | `admin123` |
+| Barbero | `carlos`, `jose` o `luis` | `barbero123` |
 
-## Próximos avances
+### Base de datos
 
-Inicio de sesión para barberos y administrador, gestión de barberos y servicios, recordatorio de
-cita por WhatsApp, cancelación por parte del cliente y reportes de ingresos con gráficas.
+`barbertime.db` es la base de datos SQLite del proyecto: trae 3 barberos, 6 servicios, los usuarios
+de prueba y citas de demostración de noviembre de 2026. Al ejecutar la aplicación se trabaja sobre una
+copia en `instance/barbertime.db`, así las pruebas no modifican la base del repositorio.
+Para empezar de nuevo, basta con borrar la carpeta `instance`.
 
 ## Cómo reservar una cita
 
@@ -82,3 +112,20 @@ cita por WhatsApp, cancelación por parte del cliente y reportes de ingresos con
 4. Seleccionar la fecha: el sistema muestra solo las horas libres de ese barbero.
 5. Tocar la hora deseada y escribir nombre completo y teléfono (WhatsApp).
 6. Presionar "Confirmar cita". Aparece la confirmación con el número de cita.
+
+## Estructura del repositorio
+
+| Archivo / carpeta | Descripción |
+|-------------------|-------------|
+| `app.py` | Aplicación principal: reservas, agenda, API de horarios y carga automática de módulos |
+| `logica_horarios.py` | Lógica central: horarios disponibles y validación de reservas |
+| `database.py` | Conexión a SQLite, tablas y datos iniciales |
+| `modulos/` | Módulos del sistema (Blueprints): `auth.py`, `admin.py`, `reportes.py`, `mi_cita.py` |
+| `templates/` | Páginas HTML (Jinja2 + Bootstrap 5) |
+| `static/` | Estilos, script de reserva, logo e ícono |
+| `tests/` | Pruebas automáticas de horarios, validaciones e inicio de sesión |
+| `barbertime.db` | Base de datos del proyecto |
+| `datos_demo.py` | Vuelve a generar `barbertime.db` con datos de demostración |
+| `Documento_Avance1_BarberTime.pdf` | Documento del primer avance |
+| `Documento_Avance2_BarberTime.pdf` | Documento del segundo avance |
+| `requirements.txt` | Librerías de Python necesarias |
