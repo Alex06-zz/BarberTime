@@ -78,7 +78,7 @@
 
 {% block scripts %}
 {% if indicadores.atendidas %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
 <script>
   const datos = {{ graficas|tojson }};
   const DORADO = "#c9a24d", NEGRO = "#1c1c1e";
