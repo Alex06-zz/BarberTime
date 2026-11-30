@@ -42,6 +42,7 @@ horario de atención, y **no permite choques de horario**.
 | Agenda del día | Personal | Citas del día por barbero, totales e ingreso estimado; marcar como atendida o cancelar. Cada barbero ve solo su agenda |
 | Administración | Administrador | Agregar, editar y activar/desactivar barberos; agregar y editar servicios con su duración y precio |
 | Reportes | Administrador | Ingresos, citas atendidas, ticket promedio y % de cancelaciones en un rango de fechas, con gráficas |
+| Recordatorios | Personal | Lista las citas pendientes de un día y genera el enlace de WhatsApp con el mensaje de recordatorio listo para enviar al cliente |
 
 Horario de atención: lunes a viernes de 8:00 a 18:00 y sábado de 8:00 a 16:00 (domingo cerrado).
 
@@ -120,7 +121,7 @@ Para empezar de nuevo, basta con borrar la carpeta `instance`.
 | `app.py` | Aplicación principal: reservas, agenda, API de horarios y carga automática de módulos |
 | `logica_horarios.py` | Lógica central: horarios disponibles y validación de reservas |
 | `database.py` | Conexión a SQLite, tablas y datos iniciales |
-| `modulos/` | Módulos del sistema (Blueprints): `auth.py`, `admin.py`, `reportes.py`, `mi_cita.py` |
+| `modulos/` | Módulos del sistema (Blueprints): `auth.py`, `admin.py`, `reportes.py`, `mi_cita.py`, `recordatorios.py` |
 | `templates/` | Páginas HTML (Jinja2 + Bootstrap 5) |
 | `static/` | Estilos, script de reserva, logo e ícono |
 | `tests/` | Pruebas automáticas de horarios, validaciones e inicio de sesión |
