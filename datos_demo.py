@@ -4,7 +4,8 @@ Vuelve a crear barbertime.db (la base de datos del repositorio) con los datos in
 y citas de demostración de las últimas 3 semanas y los próximos días, para poder
 probar la agenda y los reportes.
 
-Ejecutar:  python datos_demo.py
+Ejecutar:  python datos_demo.py              (toma como referencia el día de hoy)
+           python datos_demo.py 2026-12-01   (toma como referencia otra fecha, por ejemplo la de la feria)
 (Después borra la carpeta instance/ para que la aplicación use la base nueva.)
 """
 
@@ -21,7 +22,7 @@ NOMBRES = ["Juan Pérez", "Carlos Romero", "Luis Martínez", "José Hernández",
            "Alejandro Fuentes", "Samuel Villalta", "Josué Benítez", "Héctor Ramos", "Marvin Lazo"]
 
 
-def generar(dias_atras=21, dias_adelante=4, semilla=2026):
+def generar(dias_atras=24, dias_adelante=6, semilla=2026, referencia=None):
     aleatorio = random.Random(semilla)
     if os.path.exists(db.RUTA_BD_BASE):
         os.remove(db.RUTA_BD_BASE)
@@ -30,7 +31,7 @@ def generar(dias_atras=21, dias_adelante=4, semilla=2026):
     db.inicializar()
 
     total = 0
-    hoy = date.today()
+    hoy = referencia or date.today()   # las citas anteriores a este día quedan atendidas o canceladas
     with db.conectar() as con:
         servicios = con.execute("SELECT id, duracion_min FROM servicios").fetchall()
         barberos = [b["id"] for b in con.execute("SELECT id FROM barberos")]
@@ -70,4 +71,5 @@ def _medianoche(dia):
 
 
 if __name__ == "__main__":
-    generar()
+    import sys
+    generar(referencia=date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None)

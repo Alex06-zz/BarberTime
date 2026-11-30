@@ -56,12 +56,12 @@ Horario de atención: lunes a viernes de 8:00 a 18:00 y sábado de 8:00 a 16:00 
 | Jinja2 | 3.1.x (se instala con Flask) | Plantillas HTML |
 | SQLite | 3 (incluido en Python, módulo `sqlite3`) | Base de datos |
 | unittest | incluido en Python | Pruebas automáticas |
-| Bootstrap | 5.3.3 (CDN) | Diseño responsivo de la interfaz |
-| Bootstrap Icons | 1.11.3 (CDN) | Íconos |
-| Chart.js | 4.4.1 (CDN) | Gráficas de los reportes |
+| Bootstrap | 5.3.3 (incluido en `static/vendor`) | Diseño responsivo de la interfaz |
+| Bootstrap Icons | 1.11.3 (incluido en `static/vendor`) | Íconos |
+| Chart.js | 4.4.1 (incluido en `static/vendor`) | Gráficas de los reportes |
 
-Las librerías de Python están en `requirements.txt`. Bootstrap, Bootstrap Icons y Chart.js se cargan
-desde internet (CDN), por lo que la computadora necesita conexión para ver el diseño y las gráficas.
+Las librerías de Python están en `requirements.txt`. Bootstrap, Bootstrap Icons y Chart.js están
+incluidas en `static/vendor/`, así que **la aplicación funciona sin conexión a internet**.
 
 ## Instalación
 
@@ -86,7 +86,13 @@ desde internet (CDN), por lo que la computadora necesita conexión para ver el d
    ```bash
    python app.py
    ```
-6. (Opcional) Ejecutar las pruebas automáticas:
+6. (Opcional) **Modo red**, para abrir la app desde un celular conectado al mismo WiFi:
+   ```bash
+   python app.py --red
+   ```
+   La terminal muestra la dirección para el celular (por ejemplo `http://192.168.0.10:5000`).
+   Si Windows pregunta, permitir el acceso de Python a la red.
+7. (Opcional) Ejecutar las pruebas automáticas:
    ```bash
    python -m unittest discover tests
    ```
@@ -101,7 +107,7 @@ desde internet (CDN), por lo que la computadora necesita conexión para ver el d
 ### Base de datos
 
 `barbertime.db` es la base de datos SQLite del proyecto: trae 3 barberos, 6 servicios, los usuarios
-de prueba y citas de demostración de noviembre de 2026. Al ejecutar la aplicación se trabaja sobre una
+de prueba y citas de demostración de noviembre y diciembre de 2026. Al ejecutar la aplicación se trabaja sobre una
 copia en `instance/barbertime.db`, así las pruebas no modifican la base del repositorio.
 Para empezar de nuevo, basta con borrar la carpeta `instance`.
 
@@ -123,7 +129,7 @@ Para empezar de nuevo, basta con borrar la carpeta `instance`.
 | `database.py` | Conexión a SQLite, tablas y datos iniciales |
 | `modulos/` | Módulos del sistema (Blueprints): `auth.py`, `admin.py`, `reportes.py`, `mi_cita.py`, `recordatorios.py` |
 | `templates/` | Páginas HTML (Jinja2 + Bootstrap 5) |
-| `static/` | Estilos, script de reserva, logo e ícono |
+| `static/` | Estilos, script de reserva, logo, ícono y librerías locales (`vendor/`) |
 | `tests/` | Pruebas automáticas de horarios, validaciones e inicio de sesión |
 | `barbertime.db` | Base de datos del proyecto |
 | `datos_demo.py` | Vuelve a generar `barbertime.db` con datos de demostración |
