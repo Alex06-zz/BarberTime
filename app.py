@@ -45,7 +45,7 @@ def datos_para_plantillas():
             if m.get("rol", "publico") == "publico"
             or (rol and m["rol"] == "personal")
             or (rol == "admin" and m["rol"] == "admin")]
-    return {"usuario": usuario, "menu_modulos": menu}
+    return {"usuario": usuario, "menu_modulos": menu, "rutas": app.view_functions}
 
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -258,5 +258,30 @@ def solicitud_invalida(_e):
 
 db.inicializar()
 
+
+def ip_local():
+    """IP de esta computadora en la red WiFi (para abrir la app desde un celular)."""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))   # no envía datos, solo elige la interfaz de red
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    import sys
+    if "--red" in sys.argv:
+        # Modo red: otros dispositivos conectados al mismo WiFi pueden abrir la app.
+        # Se desactiva el modo de depuración por seguridad.
+        print()
+        print("  BarberTime en modo red")
+        print(f"  En esta computadora:  http://127.0.0.1:5000")
+        print(f"  Desde un celular en el mismo WiFi:  http://{ip_local()}:5000")
+        print()
+        app.run(host="0.0.0.0", port=5000, debug=False)
+    else:
+        app.run(debug=True)
