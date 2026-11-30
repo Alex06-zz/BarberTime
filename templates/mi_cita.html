@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cita{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h1 class="h3 fw-bold mb-1">Consulta tu cita</h1>
+    <p class="text-secondary">Escribe el número de tu cita y el teléfono con el que reservaste.</p>
+
+    <form class="card mb-4" method="post" novalidate>
+      <div class="card-body row g-3 align-items-end">
+        <div class="col-sm-4">
+          <label for="numero" class="form-label">N.º de cita</label>
+          <input type="text" inputmode="numeric" class="form-control" id="numero" name="numero"
+                 value="{{ numero }}" placeholder="Ej. 15" maxlength="8" required>
+        </div>
+        <div class="col-sm-5">
+          <label for="telefono" class="form-label">Teléfono</label>
+          <input type="tel" class="form-control" id="telefono" name="telefono" value="{{ telefono }}"
+                 placeholder="7123-4567" maxlength="9" required>
+        </div>
+        <div class="col-sm-3">
+          <button class="btn btn-dorado w-100"><i class="bi bi-search"></i> Buscar</button>
+        </div>
+      </div>
+    </form>
+
+    {% if cita %}
+    <div class="card resumen">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 fw-bold mb-0">Cita #{{ cita.id }}</h2>
+          <span class="badge estado-{{ cita.estado|lower }}">{{ cita.estado }}</span>
+        </div>
+        <table class="table mb-3">
+          <tr><th>Cliente</th><td>{{ cita.cliente_nombre }}</td></tr>
+          <tr><th>Servicio</th><td>{{ cita.servicio }} ({{ cita.duracion_min }} min)</td></tr>
+          <tr><th>Barbero</th><td>{{ cita.barbero }}</td></tr>
+          <tr><th>Fecha</th><td>{{ cita.fecha|fecha_larga }}</td></tr>
+          <tr><th>Hora</th><td>{{ cita.hora_inicio }} – {{ cita.hora_fin }}</td></tr>
+          <tr><th>Total</th><td class="fw-bold">${{ '%.2f'|format(cita.precio) }}</td></tr>
+        </table>
+        {% if puede_cancelar %}
+        <form method="post" action="{{ url_for('mi_cita.cancelar') }}"
+              onsubmit="return confirm('¿Seguro que quieres cancelar tu cita? El horario quedará libre para otra persona.');">
+          <input type="hidden" name="numero" value="{{ cita.id }}">
+          <input type="hidden" name="telefono" value="{{ telefono }}">
+          <button class="btn btn-outline-danger w-100"><i class="bi bi-x-circle"></i> Cancelar mi cita</button>
+        </form>
+        {% elif cita.estado == 'Pendiente' %}
+        <p class="small text-secondary mb-0"><i class="bi bi-info-circle"></i> Faltan menos de {{ horas_minimas }} horas;
+          para cancelar comunícate directamente con la barbería.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
